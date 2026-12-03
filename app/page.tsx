@@ -1,8 +1,36 @@
 /* eslint-disable @next/next/no-img-element */
 
+import type { CSSProperties } from "react";
+import ScrollEffects from "./components/ScrollEffects"; // ANIMATION: adjust path if needed
+
+
+// SEO: JSON-LD so Google can show business info in results
+const SITE_URL = "https://www.pakkarathjewels.com"; // CHANGE
+
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "JewelryStore",
+  name: "Pakkarath Jewellers",
+  url: SITE_URL,
+  image: `${SITE_URL}/images/pakkarath-logo-transparent.png`,
+  telephone: "+919037047916",
+  foundingDate: "1996",
+  description:
+    "Trusted gold and silver jewellery from Kottappalla, Kerala. Established 1996.",
+  sameAs: [
+    "https://www.instagram.com/pakkarath_jewels_kottappalla_/",
+    "https://maps.app.goo.gl/XiWiiPB321oR4FFT6",
+  ],
+  areaServed: ["Malappuram", "Palakkad"],
+  // ADD when you have them: address (PostalAddress), geo, openingHours
+};
+
 const WA_NUMBER = "919037047916";
 const wa = (text: string) =>
   `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+
+// ANIMATION: sets the stagger index used by CSS (--i * 90ms delay)
+const stagger = (i: number) => ({ "--i": i }) as CSSProperties;
 
 const MAP_URL = "https://maps.app.goo.gl/XiWiiPB321oR4FFT6";
 const INSTAGRAM_URL =
@@ -24,19 +52,19 @@ const NAV = [
 const CATEGORIES = [
   // NOTE: rename GOLD.PNG -> gold.png before deploying (Linux is case-sensitive)
   { img: "/images/GOLD.PNG", alt: "Gold Jewellery", title: "Gold Jewellery" },
-  { img: "/images/silver.png", alt: "Silver Jewellery", title: "Silver Jewellery" },
+  { img: "/images/SILVER.png", alt: "Silver Jewellery", title: "Silver Jewellery" },
 ];
 
 const COLLECTIONS = [
-  { name: "Necklaces", img: "necklace.png" },
-  { name: "Bangles", img: "bangles.png" },
-  { name: "Rings", img: "rings.png" },
-  { name: "Earrings", img: "earrings.png" },
-  { name: "Bracelets", img: "bracelets.png" },
-  { name: "Chains", img: "chains.png" },
-  { name: "Anklets", img: "anklets.png" },
-  { name: "Drops", img: "drops.png" },
-  { name: "Studs", img: "studs.png" },
+  { name: "Necklaces", img: "/images/necklace.png" },
+  { name: "Bangles", img: "/images/bangles.png" },
+  { name: "Rings", img: "/images/rings.png" },
+  { name: "Earrings", img: "/images/earrings.png" },
+  { name: "Bracelets", img: "/images/bracelets.png" },
+  { name: "Chains", img: "/images/chains.png" },
+  { name: "Anklets", img: "/images/anklets.png" },
+  { name: "Drops", img: "/images/drops.png" },
+  { name: "Studs", img: "/images/studs.png" },
 ];
 
 const SCHEMES = [
@@ -75,8 +103,8 @@ const SCHEMES = [
 ];
 
 const SHOWROOMS = [
-  { number: "01", name: "Kalikavu", place: "Malappuram, Kerala" },
-  { number: "02", name: "Pookottumpadam", place: "Malappuram, Kerala" },
+  { number: "01", name: "Kalikavu", place: "Palakkad, Kerala" },
+  { number: "02", name: "Pookottumpadam", place: "Palakkad, Kerala" },
   { number: "03", name: "Kothakurussy", place: "Palakkad, Kerala" },
 ];
 
@@ -92,7 +120,8 @@ function SectionHeading({
   introClass?: string;
 }) {
   return (
-    <div className="section-heading">
+    // ANIMATION: headings fade up
+    <div className="section-heading" data-reveal="up">
       <p className="section-eyebrow">{eyebrow}</p>
       <h2>{title}</h2>
       <div className="gold-line"></div>
@@ -104,6 +133,14 @@ function SectionHeading({
 export default function Home() {
   return (
     <>
+      {/* ANIMATION: scroll-spy, reveal observer, header shadow */}
+      <ScrollEffects />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+      />
+
       <header className="main-header">
         <a href="#home" className="brand">
           <img
@@ -180,7 +217,7 @@ export default function Home() {
       </header>
 
       <main>
-        {/* HERO */}
+        {/* HERO — keeps its own CSS entrance animation (heroIn), no scroll reveal */}
         <section className="hero" id="home">
           <div className="hero-content">
             <p className="section-eyebrow">ESTABLISHED 1996</p>
@@ -227,8 +264,14 @@ export default function Home() {
           <SectionHeading eyebrow="EXPLORE OUR WORLD" title="Shop by Category" />
 
           <div className="category-grid">
-            {CATEGORIES.map((c) => (
-              <a key={c.title} href="#collections" className="category-card">
+            {CATEGORIES.map((c, i) => (
+              <a
+                key={c.title}
+                href="#collections"
+                className="category-card"
+                data-reveal="up" // ANIMATION
+                style={stagger(i)} // ANIMATION
+              >
                 <img src={c.img} alt={c.alt} className="category-image" />
                 <h3>{c.title}</h3>
                 <span>Explore Collection →</span>
@@ -247,11 +290,17 @@ export default function Home() {
           />
 
           <div className="collection-grid">
-            {COLLECTIONS.map((c) => (
-              <a key={c.name} href="#contact" className="collection-card">
+            {COLLECTIONS.map((c, i) => (
+              <a
+                key={c.name}
+                href="#contact"
+                className="collection-card"
+                data-reveal="zoom" // ANIMATION
+                style={stagger(i % 3)} // ANIMATION: stagger per row (3 columns)
+              >
                 <div className="collection-visual">
                   <img
-                    src={`/images/${c.img}`}
+                    src={`${c.img}`}
                     alt={`Designer Gold ${c.name}`}
                   />
                 </div>
@@ -271,10 +320,11 @@ export default function Home() {
           />
 
           <div className="scheme-grid">
-            {SCHEMES.map((s) => (
+            {SCHEMES.map((s, i) => (
               <article
                 key={s.number}
                 className={`scheme-card${s.featured ? " scheme-card-featured" : ""}`}
+                data-reveal={i === 0 ? "left" : "right"} // ANIMATION: slide in from each side
               >
                 <div className="scheme-card-top">
                   <span className="scheme-number">{s.number}</span>
@@ -306,7 +356,7 @@ export default function Home() {
             ))}
           </div>
 
-          <p className="scheme-note">
+          <p className="scheme-note" data-reveal="up">
             For complete scheme details, eligibility and terms, please contact
             Pakkarath Jewellers.
           </p>
@@ -314,7 +364,7 @@ export default function Home() {
 
         {/* FLAGSHIP SHOWROOM */}
         <section className="featured-showroom">
-          <div className="featured-showroom-content">
+          <div className="featured-showroom-content" data-reveal="left">
             <p className="section-eyebrow">OUR FLAGSHIP SHOWROOM</p>
             <h2>Pakkarath Jewellers</h2>
             <h3>Kottappalla</h3>
@@ -351,7 +401,11 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="featured-showroom-decoration">
+          <div
+            className="featured-showroom-decoration"
+            data-reveal="zoom" // ANIMATION
+            style={stagger(2)} // ANIMATION: arrives slightly after the text
+          >
             <div className="showroom-decoration-inner">
               <span className="decoration-small">PAKKARATH</span>
               <span className="decoration-large">2006</span>
@@ -362,7 +416,7 @@ export default function Home() {
 
         {/* ABOUT */}
         <section className="section about-section" id="about">
-          <div className="about-content">
+          <div className="about-content" data-reveal="up">
             <p className="section-eyebrow">OUR STORY &amp; HERITAGE</p>
             <h2>About Pakkarath Jewellers</h2>
             <div className="gold-line"></div>
@@ -397,8 +451,13 @@ export default function Home() {
           />
 
           <div className="showroom-grid">
-            {SHOWROOMS.map((s) => (
-              <div key={s.number} className="showroom-card">
+            {SHOWROOMS.map((s, i) => (
+              <div
+                key={s.number}
+                className="showroom-card"
+                data-reveal="up" // ANIMATION
+                style={stagger(i)} // ANIMATION
+              >
                 <div className="showroom-icon">⌖</div>
                 <span className="showroom-number">{s.number}</span>
                 <h3>{s.name}</h3>
@@ -412,21 +471,24 @@ export default function Home() {
 
         {/* CONTACT */}
         <section className="contact-section" id="contact">
-          <p className="section-eyebrow">WE ARE HERE FOR YOU</p>
-          <h2>Find Your Timeless Elegance</h2>
-          <p>
-            Connect with Pakkarath Jewellers for enquiries and personal
-            assistance.
-          </p>
+          {/* ANIMATION: wrapper added so the section background stays put while content reveals */}
+          <div data-reveal="up">
+            <p className="section-eyebrow">WE ARE HERE FOR YOU</p>
+            <h2>Find Your Timeless Elegance</h2>
+            <p>
+              Connect with Pakkarath Jewellers for enquiries and personal
+              assistance.
+            </p>
 
-          <a
-            href={WA_GENERAL}
-            className="hero-button"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            WhatsApp Enquiry →
-          </a>
+            <a
+              href={WA_GENERAL}
+              className="hero-button"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              WhatsApp Enquiry →
+            </a>
+          </div>
         </section>
       </main>
 
